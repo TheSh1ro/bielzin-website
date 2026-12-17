@@ -31,6 +31,7 @@ export type VisitDetails = {
   city: string | null
   region: string | null
   userAgent: string | null
+  automation: string | null
   activity?: Array<{ id: string; at: string; kind: VisitActivity }>
 }
 export type VisitActivity =

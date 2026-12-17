@@ -673,6 +673,7 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
     city: 'São Paulo',
     region: 'SP',
     userAgent: 'Mozilla/5.0 (teste)',
+    automation: null,
     activity: [
       { id: '1', at: '2026-11-15T19:00:00Z', kind: 'admin_login' },
       { id: '2', at: '2026-11-15T19:00:10Z', kind: 'admin_login_failed' },
@@ -685,8 +686,17 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
     city: 'San Jose',
     region: 'CA',
     userAgent: 'Mozilla/5.0 HeadlessChrome/131.0.0.0',
+    automation: 'HeadlessChrome',
     activity: [],
   }
+  const bots = ['AhrefsBot', 'Googlebot'].map((automation, index) => ({
+    ...headlessVisit,
+    id: automation,
+    city: index ? 'Lynchburg' : 'Ashburn',
+    region: 'VA',
+    userAgent: `Mozilla/5.0 (compatible; ${automation}/2.1)`,
+    automation,
+  }))
   let failedOnce = false
   await page.route('**/functions/v1/guide-admin/visits*', (route) => {
     const cursor = new URL(route.request().url()).searchParams.get('before')
@@ -697,7 +707,10 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
     return route.fulfill({
       json: cursor
         ? { items: [{ ...visit, id: 'older', city: null, region: null }], next: null }
-        : { items: [visit, headlessVisit], next: { before: visit.visitedAt, id: visit.id } },
+        : {
+            items: [visit, headlessVisit, ...bots],
+            next: { before: visit.visitedAt, id: visit.id },
+          },
     })
   })
   await openHiddenMatchup(page, 'Ahri')
@@ -712,13 +725,17 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
   await expect(sectionTrigger).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByRole('heading', { name: 'Visitas', exact: true })).toBeVisible()
   await expect(page.getByText('São Paulo, SP', { exact: true })).toBeVisible()
-  const includeHeadless = page.getByRole('checkbox', { name: 'Incluir navegações headless' })
+  const includeAutomation = page.getByRole('checkbox', { name: 'Incluir acessos automatizados' })
   const headlessLocation = page.getByText('San Jose, CA', { exact: true })
-  await expect(includeHeadless).not.toBeChecked()
+  await expect(includeAutomation).not.toBeChecked()
+  await expect(page.getByText(/Ashburn|Lynchburg/)).toHaveCount(0)
   await expect(headlessLocation).toHaveCount(0)
-  await includeHeadless.check()
+  await includeAutomation.check()
+  await expect(page.getByText('Automação · AhrefsBot')).toBeVisible()
+  await expect(page.getByText('Automação · Googlebot')).toBeVisible()
   await expect(headlessLocation).toBeVisible()
-  await includeHeadless.uncheck()
+  await includeAutomation.uncheck()
+  await expect(page.getByText(/Ashburn|Lynchburg/)).toHaveCount(0)
   await expect(headlessLocation).toHaveCount(0)
   await expect(page.locator('time').first()).toContainText('16:00')
   await page.locator('summary').filter({ hasText: 'Credenciais recusadas' }).click()

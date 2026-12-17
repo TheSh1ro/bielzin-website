@@ -9,7 +9,7 @@ import {
 } from '@/lib/guide-admin'
 
 const visits = ref<VisitPage['items']>([])
-const showHeadless = ref(false)
+const showAutomation = ref(false)
 const next = ref<VisitPage['next']>(null)
 const loaded = ref(false)
 const busy = ref(true)
@@ -54,7 +54,7 @@ function visitSummary(visit: VisitDetails) {
 }
 const visitRows = computed(() =>
   visits.value
-    .filter((visit) => showHeadless.value || !/\bheadless/i.test(visit.userAgent ?? ''))
+    .filter((visit) => showAutomation.value || !visit.automation)
     .map((visit) => ({ visit, summary: visitSummary(visit) })),
 )
 
@@ -85,9 +85,9 @@ onMounted(loadPage)
         <p class="muted">Por navegador e dia, no horário de Brasília.</p>
       </div>
       <label class="visibility-toggle">
-        <input v-model="showHeadless" type="checkbox" />
+        <input v-model="showAutomation" type="checkbox" />
         <span class="switch-track" aria-hidden="true" />
-        Incluir navegações headless
+        Incluir acessos automatizados
       </label>
     </header>
 
@@ -105,6 +105,7 @@ onMounted(loadPage)
               <span>{{ time.format(new Date(visit.visitedAt)) }}</span>
             </time>
             <div class="visit-overview">
+              <strong v-if="visit.automation">Automação · {{ visit.automation }}</strong>
               <div v-if="summary.access.length" class="visit-access">
                 <span v-for="access in summary.access" :key="access">{{ access }}</span>
               </div>
