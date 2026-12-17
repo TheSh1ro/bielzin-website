@@ -690,6 +690,9 @@ section[id] {
   background: transparent;
   color: var(--accent);
 }
+.connection-icon img[src^='/icons/tiktok.svg'] {
+  filter: drop-shadow(-1px -1px #25f4ee) drop-shadow(1px 1px #fe2c55);
+}
 .connection-arrow {
   color: var(--muted);
 }

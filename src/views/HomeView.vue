@@ -23,6 +23,7 @@ import {
 } from 'lucide-vue-next'
 import { profile, type MusicTrack } from '@/profile'
 import YouTubeTrack from '@/components/YouTubeTrack.vue'
+import TikTokCarousel from '@/components/TikTokCarousel.vue'
 import ChessProfile from '@/components/ChessProfile.vue'
 import LeagueTracker from '@/components/LeagueTracker.vue'
 import OsuProfile from '@/components/OsuProfile.vue'
@@ -91,7 +92,14 @@ const activeSection = ref<Section>(sectionFromLocation())
 const sectionIndex = computed(() =>
   sections.value.findIndex(({ id }) => id === activeSection.value),
 )
-const entered = ref(rivenOpen.value || Number.isFinite(window.history.state?.rivenReturnScroll))
+const navigation = performance.getEntriesByType('navigation')[0] as
+  | PerformanceNavigationTiming
+  | undefined
+const entered = ref(
+  rivenOpen.value ||
+    (navigation?.type === 'back_forward' &&
+      Number.isFinite(window.history.state?.rivenReturnScroll)),
+)
 const leagueMounted = ref(false)
 const numberFormat = new Intl.NumberFormat('pt-BR')
 let stopWatchingSession: (() => void) | undefined
@@ -518,6 +526,8 @@ function finishEntrance() {
               <p class="bio">{{ profile.bio }}</p>
             </div>
           </section>
+
+          <TikTokCarousel :videos="profile.pinnedVideos" />
 
           <section v-if="profile.music.src" class="panel rotation" aria-label="Playlist">
             <ul>

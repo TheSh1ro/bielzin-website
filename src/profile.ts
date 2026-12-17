@@ -2,7 +2,7 @@ type Link = {
   label: string
   detail: string
   href: string
-  icon: 'twitch' | 'youtube' | 'spotify' | 'x' | 'discord' | 'github' | 'link'
+  icon: 'twitch' | 'youtube' | 'tiktok' | 'spotify' | 'x' | 'discord' | 'github' | 'link'
 }
 type Game = { name: string; cover?: string; mark?: string; color?: string }
 export type MusicTrack = {
@@ -20,6 +20,14 @@ export const profile = {
   role: 'Desenvolvedor',
   bio: 'Planejo, desenho e desenvolvo produtos digitais',
   entryLabel: 'Entrar no perfil',
+  pinnedVideos: [
+    {
+      cover: '/media/riven/bait.png',
+      title: 'Riven Montage 2026',
+      duration: '0:48',
+      href: 'https://www.tiktok.com/@thesh1ro_/video/7720214435192687893',
+    },
+  ],
   theme: {
     accent: '#e4e4e7',
     background: '#070708',
@@ -67,6 +75,12 @@ export const profile = {
       detail: '@BielzinLR',
       href: 'https://www.youtube.com/@BielzinLR',
       icon: 'youtube',
+    },
+    {
+      label: 'TikTok',
+      detail: '@thesh1ro_',
+      href: 'https://www.tiktok.com/@thesh1ro_',
+      icon: 'tiktok',
     },
     {
       label: 'Spotify',
