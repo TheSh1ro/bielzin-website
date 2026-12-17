@@ -673,6 +673,7 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
     city: 'São Paulo',
     region: 'SP',
     userAgent: 'Mozilla/5.0 (teste)',
+    referrerHost: 'vm.tiktok.com',
     automation: null,
     activity: [
       { id: '1', at: '2026-11-15T19:00:00Z', kind: 'admin_login' },
@@ -686,6 +687,7 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
     city: 'San Jose',
     region: 'CA',
     userAgent: 'Mozilla/5.0 HeadlessChrome/131.0.0.0',
+    referrerHost: null,
     automation: 'HeadlessChrome',
     activity: [],
   }
@@ -725,6 +727,7 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
   await expect(sectionTrigger).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByRole('heading', { name: 'Visitas', exact: true })).toBeVisible()
   await expect(page.getByText('São Paulo, SP', { exact: true })).toBeVisible()
+  await expect(page.locator('.visit-summary').getByText('TikTok', { exact: true })).toBeVisible()
   const includeAutomation = page.getByRole('checkbox', { name: 'Incluir acessos automatizados' })
   const headlessLocation = page.getByText('San Jose, CA', { exact: true })
   await expect(includeAutomation).not.toBeChecked()
@@ -734,11 +737,13 @@ test('abre visitas no painel, mantém o editor e permite repetir a paginação',
   await expect(page.getByText('Automação · AhrefsBot')).toBeVisible()
   await expect(page.getByText('Automação · Googlebot')).toBeVisible()
   await expect(headlessLocation).toBeVisible()
+  await expect(page.getByText('Origem desconhecida')).toHaveCount(3)
   await includeAutomation.uncheck()
   await expect(page.getByText(/Ashburn|Lynchburg/)).toHaveCount(0)
   await expect(headlessLocation).toHaveCount(0)
   await expect(page.locator('time').first()).toContainText('16:00')
   await page.locator('summary').filter({ hasText: 'Credenciais recusadas' }).click()
+  await expect(page.getByText('Domínio de referência · vm.tiktok.com')).toBeVisible()
   await expect(page.getByText('16:00:10', { exact: true })).toBeVisible()
   await expect(page.getByText('Mozilla/5.0 (teste)', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Carregar mais' }).click()

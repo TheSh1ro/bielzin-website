@@ -45,6 +45,18 @@ function getVisitor() {
 
 export type PublicScreen = 'home' | 'guide'
 
+function externalReferrer() {
+  if (!document.referrer) return null
+  try {
+    const url = new URL(document.referrer)
+    if (!['http:', 'https:'].includes(url.protocol) || url.hostname === location.hostname)
+      return null
+    return url.hostname.toLowerCase().replace(/\.$/, '')
+  } catch {
+    return null
+  }
+}
+
 export async function visitIdentity() {
   const visitor = await getVisitor().catch(() => undefined)
   return { id: visitor?.id, event: crypto.randomUUID() }
@@ -62,7 +74,7 @@ export async function recordSiteVisit(
     const response = await fetch('/api/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...visit, screen }),
+      body: JSON.stringify({ ...visit, screen, referrerHost: externalReferrer() }),
       keepalive: true,
       signal: AbortSignal.timeout(6000),
     })

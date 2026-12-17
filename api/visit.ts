@@ -27,9 +27,12 @@ export async function recordVisit(request: Request, env = process.env): Promise<
   }
 
   try {
-    return Response.json(await ingestVisit(request, body.id, event, screen, env), {
-      headers: jsonHeaders,
-    })
+    return Response.json(
+      await ingestVisit(request, body.id, event, screen, env, body.referrerHost),
+      {
+        headers: jsonHeaders,
+      },
+    )
   } catch {
     return new Response(null, { status: 503 })
   }

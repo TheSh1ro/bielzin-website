@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ChevronDown } from 'lucide-vue-next'
+import { visitSource } from '@/lib/visit-source'
 import {
   guideRequest,
   type VisitActivity,
@@ -41,6 +42,7 @@ function visitSummary(visit: VisitDetails) {
     (kind) => kind === 'admin_login_failed' || kind === 'admin_denied' || kind === 'admin_panel',
   )
   return {
+    source: visitSource(visit.referrerHost, visit.userAgent),
     pages: kinds
       .filter((kind) => kind === 'home' || kind === 'guide')
       .map((kind) => screens[kind])
@@ -111,13 +113,18 @@ onMounted(loadPage)
               </div>
               <span v-if="summary.pages">{{ summary.pages }}</span>
               <span v-else-if="!summary.access.length">Sem histórico de telas</span>
-              <small>{{
-                [visit.city, visit.region].filter(Boolean).join(', ') || 'Localização indisponível'
-              }}</small>
+              <small
+                ><span>{{
+                  [visit.city, visit.region].filter(Boolean).join(', ') ||
+                  'Localização indisponível'
+                }}</span>
+                · <span>{{ summary.source.label }}</span></small
+              >
             </div>
             <ChevronDown :size="16" aria-hidden="true" />
           </summary>
           <div class="visit-details">
+            <p v-if="summary.source.detail" class="muted">{{ summary.source.detail }}</p>
             <ol
               v-if="visit.activity?.length"
               class="visit-activity"
@@ -179,6 +186,9 @@ onMounted(loadPage)
   flex-wrap: wrap;
   gap: 2px 12px;
   font-weight: 600;
+}
+.visit-overview {
+  overflow-wrap: anywhere;
 }
 .visit-access + span {
   font-size: 13px;

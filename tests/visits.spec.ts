@@ -1,4 +1,39 @@
 import { expect, test } from '@playwright/test'
+import { referralHost } from '../api/_visit-activity'
+import { visitSource } from '../src/lib/visit-source'
+
+test('visita envia só o domínio externo e ignora navegação interna', async ({ page }) => {
+  const hosts: unknown[] = []
+  await page.route('**/api/visit', (route) => {
+    hosts.push(route.request().postDataJSON().referrerHost)
+    return route.fulfill({ json: 1 })
+  })
+  await page.goto('/', { referer: 'https://l.instagram.com/path?token=private' })
+  await expect.poll(() => hosts).toEqual(['l.instagram.com'])
+  await page.goto('/riven', { referer: page.url() })
+  await expect.poll(() => hosts).toEqual(['l.instagram.com', null])
+})
+
+test('visita valida domínios e só infere o aplicativo sem referência externa', () => {
+  for (const invalid of [
+    'www.bielzin.xyz',
+    'thesh1ro.vercel.app',
+    'site.com/a?x=1',
+    '127.0.0.1',
+    'local.test',
+    null,
+  ]) {
+    expect(referralHost(invalid, 'local.test')).toBeNull()
+  }
+  expect(referralHost('VM.TikTok.com', 'bielzin.xyz')).toBe('vm.tiktok.com')
+  expect(visitSource('www.google.com.br', 'Instagram 123').label).toBe('Google')
+  expect(visitSource('tiktok.com.example.org', null).label).toBe('tiktok.com.example.org')
+  expect(visitSource(null, 'AppName/musical_ly BytedanceWebview/123').label).toBe(
+    'TikTok (provável)',
+  )
+  expect(visitSource(null, 'Instagram 321').label).toBe('Instagram (provável)')
+  expect(visitSource(null, 'BytedanceWebview/123').label).toBe('Origem desconhecida')
+})
 
 test('conta acessos diretos e deduplica entre páginas, abas e recargas no dia de Brasília', async ({
   browser,
