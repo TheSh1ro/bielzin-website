@@ -18,7 +18,7 @@ const periods: { id: Period; label: string }[] = [
   { id: 'season', label: 'Temporada atual' },
   { id: 'all', label: 'Tudo' },
 ]
-const period = ref<Period>('month')
+const period = ref<Period>('all')
 const zoom = ref<Range | null>(null)
 const cursor = ref<number | null>(null)
 const plot = ref<SVGSVGElement | null>(null)
